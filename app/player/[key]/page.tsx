@@ -108,7 +108,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[key]">)
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Win rate by playlist" description="Dashed line marks 50%.">
+        <Panel title="Win rate by playlist" description="Across synced replays; the middle gridline is 50%.">
           <WinRateBars bars={playlistWinBars(playlists)} />
         </Panel>
         <Panel title="Score distribution" description="Games by in-game score, in buckets of 100.">

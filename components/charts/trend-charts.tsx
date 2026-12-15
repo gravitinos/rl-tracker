@@ -239,7 +239,6 @@ export function WinRateBars({ bars, height }: { bars: WinRateBar[]; height?: num
             tickLine={false}
             width={92}
           />
-          <ReferenceLine x={0.5} stroke="#8b93a7" strokeDasharray="6 4" strokeWidth={1.5} />
           <Tooltip
             cursor={{ fill: "rgb(255 255 255 / 0.04)" }}
             content={({ active, payload }) => {
