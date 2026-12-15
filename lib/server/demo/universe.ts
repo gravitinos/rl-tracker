@@ -147,7 +147,7 @@ export const DEMO_PEOPLE: readonly DemoPerson[] = [
     ranks: {
       "ranked-doubles": { start: 34, perDay: 0.24 },
       "ranked-standard": { start: 38, perDay: 0.22 },
-      "ranked-hoops": { start: 44, perDay: 0.1 },
+      "ranked-hoops": { start: 46, perDay: 0.03 },
       "ranked-rumble": { start: 42, perDay: 0.1 },
     },
   }),
@@ -214,18 +214,21 @@ type Crew = {
   games: readonly [number, number];
   /** UTC hour window for the session start (US evenings). */
   hours: readonly [number, number];
+  /** Members face each other: the first on one team, the rest on the other. */
+  versus?: boolean;
 };
 
 /** Multi-member crews first: they claim a player's day before solo queue does. */
 const CREWS: readonly Crew[] = [
   { id: "trio", members: ["dynamo", "keeper", "cactus"], playlists: [["ranked-standard", 4], ["unranked-standard", 1]], chance: 0.08, games: [4, 7], hours: [1, 3] },
   { id: "dk", members: ["dynamo", "keeper"], playlists: [["ranked-doubles", 1]], chance: 0.1, games: [4, 7], hours: [0, 3] },
-  { id: "hc", members: ["hoops", "cactus"], playlists: [["ranked-hoops", 1], ["ranked-rumble", 1]], chance: 0.09, games: [3, 6], hours: [0, 4] },
+  { id: "showdown", members: ["larry", "dynamo"], playlists: [["unranked-duels", 1]], chance: 0.06, games: [3, 5], hours: [2, 4], versus: true },
+  { id: "hc", members: ["hoops", "cactus"], playlists: [["ranked-hoops", 1], ["ranked-rumble", 1]], chance: 0.07, games: [3, 6], hours: [0, 4] },
   { id: "td", members: ["tilty", "dynamo"], playlists: [["ranked-doubles", 1]], chance: 0.06, games: [3, 6], hours: [2, 4] },
   { id: "dynamo", members: ["dynamo"], playlists: [["ranked-doubles", 5], ["ranked-standard", 3], ["ranked-duels", 2]], chance: 0.1, games: [3, 6], hours: [0, 5] },
   { id: "keeper", members: ["keeper"], playlists: [["ranked-doubles", 3], ["ranked-standard", 2]], chance: 0.12, games: [3, 6], hours: [0, 4] },
   { id: "tilty", members: ["tilty"], playlists: [["ranked-doubles", 7], ["ranked-duels", 3]], chance: 0.2, games: [4, 9], hours: [3, 6] },
-  { id: "cactus", members: ["cactus"], playlists: [["ranked-doubles", 7], ["ranked-standard", 3]], chance: 0.13, games: [3, 6], hours: [0, 3] },
+  { id: "cactus", members: ["cactus"], playlists: [["ranked-doubles", 7], ["ranked-standard", 3]], chance: 0.32, games: [3, 6], hours: [0, 3] },
   { id: "larry", members: ["larry"], playlists: [["ranked-duels", 17], ["ranked-doubles", 3]], chance: 0.22, games: [4, 8], hours: [1, 5] },
   { id: "hoops", members: ["hoops"], playlists: [["ranked-hoops", 4], ["ranked-rumble", 3], ["ranked-snowday", 1], ["unranked-doubles", 2]], chance: 0.17, games: [3, 6], hours: [0, 4] },
 ];
@@ -341,10 +344,12 @@ function sessionGames(crew: Crew, day: number): DemoGame[] {
     if (i > 0 && rng() < 0.15) playlist = pickWeighted(rng, crew.playlists);
     const size = PLAYLISTS[playlist].teamSize;
     const taken = new Set(crew.members);
-    const own = lineup(rng, members.slice(0, size), size, 0.3, taken);
-    const opp = lineup(rng, [], size, 0.15, taken);
+    const own = lineup(rng, crew.versus ? members.slice(0, 1) : members.slice(0, size), size, 0.3, taken);
+    const opp = lineup(rng, crew.versus ? members.slice(1, 1 + size) : [], size, 0.15, taken);
 
-    let pWin = members.reduce((n, m) => n + m.style.winBase, 0) / members.length;
+    let pWin = crew.versus
+      ? 0.5 + (members[0].style.winBase - members[1].style.winBase)
+      : members.reduce((n, m) => n + m.style.winBase, 0) / members.length;
     if (tilts && lossRun >= 2) pWin = 0.2;
     const won = rng() < pWin;
     const overtime = rng() < 0.11;
