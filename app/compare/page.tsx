@@ -132,7 +132,7 @@ function Comparison({ view, cardA, cardB }: { view: ComparisonView; cardA?: Squa
           <div className="flex flex-col items-center">
             <span className="font-display text-2xl font-bold text-faint sm:text-3xl">VS</span>
             <span className="mt-1 text-[11px] text-faint tabular-nums">
-              {edges.a}–{edges.b} stats
+              stats won {edges.a}–{edges.b}
             </span>
           </div>
           <Corner card={cardB} name={b.name} platform={b.platform} playerKey={b.key} color={TEAM_COLORS.blue} games={summaries.b.games} winRate={summaries.b.winRate} align="right" />

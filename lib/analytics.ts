@@ -660,7 +660,7 @@ function insight(fields: Omit<Insight, "id"> & { playerKey: PlayerKey; scope: "p
 
 function points(delta: number): string {
   const pts = Math.round(delta * 100);
-  return `${pts > 0 ? "+" : ""}${pts} pts`;
+  return `${pts > 0 ? "+" : pts < 0 ? "\u2212" : ""}${Math.abs(pts)} pts`;
 }
 
 export function insightsForPlayer(player: PlayerInput): Insight[] {
