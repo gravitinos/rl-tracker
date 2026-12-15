@@ -724,11 +724,14 @@ export function insightsForPlayer(player: PlayerInput): Insight[] {
     );
   }
 
-  // Best playlist, when there is a choice.
+  // Best playlist, when there is a choice and it is a winning one.
+  const rate = (p: PlaylistSummary) => p.winRate ?? 0;
   const eligible = summarizePlaylists(matches).filter((p) => p.games >= t.bestPlaylistMinGames);
-  if (eligible.length >= 2) {
-    const rate = (p: PlaylistSummary) => p.winRate ?? 0;
-    const best = eligible.reduce((x, y) => (rate(y) > rate(x) || (rate(y) === rate(x) && y.games > x.games) ? y : x));
+  const best =
+    eligible.length >= 2
+      ? eligible.reduce((x, y) => (rate(y) > rate(x) || (rate(y) === rate(x) && y.games > x.games) ? y : x))
+      : null;
+  if (best && rate(best) > 0.5) {
     out.push(
       insight({
         ...own,
@@ -772,13 +775,15 @@ export function insightsForPlayer(player: PlayerInput): Insight[] {
 
 function rankTrend(player: PlayerInput): Insight | null {
   const t = INSIGHT_THRESHOLDS;
+  // The ranked playlist that moved the most, among those with enough games.
+  const change = (p: PlaylistSummary) => p.timeline.at(-1)!.rankScore - p.timeline[0].rankScore;
   const ranked = summarizePlaylists(player.matches)
     .filter((p) => p.timeline.length >= t.rankTrendMinGames)
-    .sort((a, b) => b.timeline.length - a.timeline.length)[0];
+    .sort((a, b) => Math.abs(change(b)) - Math.abs(change(a)) || b.timeline.length - a.timeline.length)[0];
   if (!ranked) return null;
   const first = ranked.timeline[0];
   const last = ranked.timeline.at(-1)!;
-  const delta = last.rankScore - first.rankScore;
+  const delta = change(ranked);
   if (Math.abs(delta) < t.rankTrendMinDelta) return null;
   const up = delta > 0;
   return insight({

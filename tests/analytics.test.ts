@@ -220,6 +220,18 @@ describe("insights", () => {
     }
   });
 
+  it("reports the ranked playlist that moved most, and only a winning best playlist", () => {
+    const steady = Array.from({ length: 12 }, (_, i) =>
+      makeMatch({ playlist: "ranked-duels", playedAt: at(i * 600), rank: rank(15, 1), result: i % 2 ? "win" : "loss" }),
+    );
+    const mover = Array.from({ length: 10 }, (_, i) =>
+      makeMatch({ playlist: "ranked-standard", playedAt: at(9000 + i * 600), rank: rank(10 + Math.floor(i / 3), 1), result: i % 2 ? "loss" : "win" }),
+    );
+    const insights = insightsForPlayer({ key: ME, name: "Me", matches: [...steady, ...mover] });
+    expect(insights.find((i) => i.kind === "trend-up")?.title).toBe("Climbing in 3s");
+    expect(insights.some((i) => i.kind === "best-playlist")).toBe(false);
+  });
+
   it("names the squad saves and carry leaders", () => {
     const core = (score: number, saves: number) => ({ score, goals: 0, assists: 0, saves, shots: 0, mvp: false });
     const games = (key: typeof ME, score: number, saves: number) =>
