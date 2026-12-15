@@ -69,6 +69,8 @@ export type BallchasingClientOptions = {
   maxAttempts?: number;
   /** A 429 asking for a longer wait than this fails fast instead of sleeping. */
   maxRetryWaitSeconds?: number;
+  /** Replay details one player sync may fetch; the free tier allows 1000 an hour. */
+  detailBudget?: number;
 };
 
 export type ReplayListQuery = {
@@ -88,6 +90,7 @@ export class BallchasingClient {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly maxAttempts: number;
   private readonly maxRetryWaitSeconds: number;
+  readonly detailBudget: number;
 
   constructor(private readonly options: BallchasingClientOptions) {
     this.fetchImpl = options.fetch ?? fetch;
@@ -95,6 +98,7 @@ export class BallchasingClient {
     this.sleep = options.sleep ?? defaultSleep;
     this.maxAttempts = options.maxAttempts ?? 3;
     this.maxRetryWaitSeconds = options.maxRetryWaitSeconds ?? 10;
+    this.detailBudget = options.detailBudget ?? 40;
   }
 
   /** Replay summaries, newest game first, following `next` until `limit` items. */
