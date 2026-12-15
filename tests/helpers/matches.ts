@@ -1,4 +1,4 @@
-import { toPlayerKey, type DeepStats, type PlayerKey, type PlayerMatch } from "@/lib/domain";
+import { toPlayerKey, type DeepStats, type PlayerMatch } from "@/lib/domain";
 
 export const ME = toPlayerKey("steam", "me");
 export const MATE = toPlayerKey("epic", "mate");
