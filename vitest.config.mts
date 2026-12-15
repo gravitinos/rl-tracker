@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",
+    // Tests always run on the in-memory store and demo data, whatever .env.local holds.
+    env: { DATABASE_URL: "", BALLCHASING_API_KEY: "", CRON_SECRET: "" },
   },
 });
