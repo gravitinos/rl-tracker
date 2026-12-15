@@ -12,4 +12,4 @@ export function getStore(): Store {
   return globalStore.__rlTrackerStore;
 }
 
-export type { Store, StoredMatch, StoredReplay, SyncClaim } from "./types";
+export type { ReplayWrite, Store, StoredMatch, StoredReplay, SyncClaim } from "./types";

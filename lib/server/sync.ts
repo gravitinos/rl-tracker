@@ -17,12 +17,13 @@ import {
 import { BallchasingError } from "./ballchasing/client";
 import { matchFromDetail, matchFromListing, parseReplayDetail, parseReplayList } from "./ballchasing/parse";
 import type { ReplaySource } from "./source";
-import type { Store, StoredMatch } from "./store";
+import type { ReplayWrite, Store, StoredMatch } from "./store";
 
 export type SyncDeps = { mode: DataMode; store: Store; source: ReplaySource; now: () => Date };
 
 export const SYNC_COOLDOWN_MS = 90_000;
 export const REPLAY_LIST_LIMIT = 150;
+const WRITE_BATCH = 25;
 
 export type SyncOptions = {
   /** Skip the cooldown (cron). */
@@ -91,7 +92,15 @@ async function runSync(deps: SyncDeps, key: PlayerKey, options: SyncOptions): Pr
   let processing = 0;
   let unfetched = 0;
   let stopReason: string | null = null;
-  const upgraded: StoredMatch[] = [];
+  let upgraded: StoredMatch[] = [];
+  let fetched: ReplayWrite[] = [];
+  // Writes go out in batches, so a crash loses at most one batch of fetched details.
+  const flush = async () => {
+    await store.putReplays(mode, fetched);
+    await store.upsertMatches(mode, upgraded);
+    fetched = [];
+    upgraded = [];
+  };
 
   for (const row of pending) {
     const id = row.match.replayId;
@@ -117,15 +126,16 @@ async function runSync(deps: SyncDeps, key: PlayerKey, options: SyncOptions): Pr
       if (parsed.status === "pending") {
         processing++;
       } else if (parsed.status === "unusable") {
-        await store.putReplay(mode, id, { status: "failed" }, fetchedAt);
+        fetched.push({ replayId: id, replay: { status: "failed" }, fetchedAt });
       } else {
-        await store.putReplay(mode, id, { status: "ok", detail: parsed.detail }, fetchedAt);
+        fetched.push({ replayId: id, replay: parsed, fetchedAt });
         const match = matchFromDetail(parsed.detail, key);
         if (match) upgraded.push({ matchKey: row.matchKey, match });
       }
+      if (fetched.length >= WRITE_BATCH) await flush();
     } catch (error) {
       if (error instanceof BallchasingError && error.kind === "not-found") {
-        await store.putReplay(mode, id, { status: "failed" }, deps.now().toISOString());
+        fetched.push({ replayId: id, replay: { status: "failed" }, fetchedAt: deps.now().toISOString() });
         continue;
       }
       unfetched++;
@@ -135,7 +145,7 @@ async function runSync(deps: SyncDeps, key: PlayerKey, options: SyncOptions): Pr
           : describeError(error);
     }
   }
-  await store.upsertMatches(mode, upgraded);
+  await flush();
 
   // 3. Rank snapshot from the newest ranked game per playlist.
   const ranks: Partial<Record<PlaylistId, Rank>> = {};

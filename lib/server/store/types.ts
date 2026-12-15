@@ -6,6 +6,8 @@ export type StoredMatch = { matchKey: string; match: PlayerMatch };
 /** A replay whose detail we fetched, or one ballchasing could not process. */
 export type StoredReplay = { status: "ok"; detail: MatchDetail } | { status: "failed" };
 
+export type ReplayWrite = { replayId: string; replay: StoredReplay; fetchedAt: string };
+
 export type SyncClaim = { ok: true } | { ok: false; claimedAt: string };
 
 /**
@@ -39,7 +41,7 @@ export interface Store {
   listMatches(mode: DataMode, keys: readonly PlayerKey[]): Promise<StoredMatch[]>;
 
   getReplays(mode: DataMode, replayIds: readonly string[]): Promise<Map<string, StoredReplay>>;
-  putReplay(mode: DataMode, replayId: string, replay: StoredReplay, fetchedAt: string): Promise<void>;
+  putReplays(mode: DataMode, rows: readonly ReplayWrite[]): Promise<void>;
 
   addRankSnapshot(mode: DataMode, snapshot: RankSnapshot): Promise<void>;
   listRankSnapshots(mode: DataMode, keys: readonly PlayerKey[]): Promise<RankSnapshot[]>;

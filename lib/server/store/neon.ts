@@ -1,6 +1,6 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import type { DataMode, PlayerKey, PlayerMatch, RankSnapshot, SquadPlayer, SyncOutcome } from "@/lib/domain";
-import { uniqueRows, type Store, type StoredMatch, type StoredReplay, type SyncClaim } from "./types";
+import { uniqueRows, type ReplayWrite, type Store, type StoredMatch, type StoredReplay, type SyncClaim } from "./types";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS squad_players (
@@ -197,13 +197,22 @@ export class NeonStore implements Store {
     return out;
   }
 
-  async putReplay(mode: DataMode, replayId: string, replay: StoredReplay, fetchedAt: string): Promise<void> {
+  async putReplays(mode: DataMode, rows: readonly ReplayWrite[]): Promise<void> {
+    const latest = new Map(rows.map((r) => [r.replayId, r]));
+    if (latest.size === 0) return;
+    const records = [...latest.values()].map(({ replayId, replay, fetchedAt }) => ({
+      replay_id: replayId,
+      status: replay.status,
+      detail: replay.status === "ok" ? replay.detail : null,
+      fetched_at: fetchedAt,
+    }));
     await this.query(
       `INSERT INTO replays (mode, replay_id, status, detail, fetched_at)
-       VALUES ($1, $2, $3, $4::jsonb, $5)
+       SELECT $1, x.replay_id, x.status, x.detail, x.fetched_at::timestamptz
+       FROM jsonb_to_recordset($2::jsonb) AS x(replay_id text, status text, detail jsonb, fetched_at text)
        ON CONFLICT (mode, replay_id) DO UPDATE
          SET status = EXCLUDED.status, detail = EXCLUDED.detail, fetched_at = EXCLUDED.fetched_at`,
-      [mode, replayId, replay.status, replay.status === "ok" ? JSON.stringify(replay.detail) : null, fetchedAt],
+      [mode, JSON.stringify(records)],
     );
   }
 

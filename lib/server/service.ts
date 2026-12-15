@@ -221,8 +221,14 @@ async function ensureDemoSquad(d: SyncDeps): Promise<void> {
   await demoSeeding;
 }
 
-async function loadSquad(d: SyncDeps) {
+/** Wiring for every entry point but health; in demo mode an empty squad is seeded first. */
+async function ready(): Promise<SyncDeps> {
+  const d = deps();
   await ensureDemoSquad(d);
+  return d;
+}
+
+async function loadSquad(d: SyncDeps) {
   const squad = await d.store.listSquad(d.mode);
   const rows = await d.store.listMatches(
     d.mode,
@@ -303,7 +309,7 @@ export async function getHealth(): Promise<HealthView> {
 }
 
 export async function getSquadOverview(): Promise<SquadOverview> {
-  const d = deps();
+  const d = await ready();
   const { squad, matchesByKey } = await loadSquad(d);
   const inputs = squad.map((p) => ({ key: p.key, name: p.name, matches: matchesByKey.get(p.key)! }));
   const cards = squad.map((player): SquadMemberCard => {
@@ -333,7 +339,7 @@ export async function getSquadOverview(): Promise<SquadOverview> {
 }
 
 export async function getPlayerOverview(rawKey: string): Promise<PlayerOverview | null> {
-  const d = deps();
+  const d = await ready();
   const key = requireKey(rawKey);
   const { squad, matchesByKey } = await loadSquad(d);
   const player = squad.find((p) => p.key === key);
@@ -358,7 +364,7 @@ export async function getPlayerOverview(rawKey: string): Promise<PlayerOverview 
 }
 
 export async function getPlaylistOverview(rawKey: string, playlist: PlaylistId): Promise<PlaylistOverview | null> {
-  const d = deps();
+  const d = await ready();
   const key = requireKey(rawKey);
   const { squad, matchesByKey } = await loadSquad(d);
   const player = squad.find((p) => p.key === key);
@@ -383,7 +389,7 @@ export async function getPlaylistOverview(rawKey: string, playlist: PlaylistId):
 
 /** A synced game's full view. Fetches the detail on demand if no sync has yet. */
 export async function getMatch(replayId: string): Promise<MatchView | null> {
-  const d = deps();
+  const d = await ready();
   const { squad, matchesByKey } = await loadSquad(d);
   const synced = [...matchesByKey.values()].some((list) => list.some((m) => m.replayId === replayId));
   if (!synced) return null;
@@ -396,7 +402,7 @@ export async function getMatch(replayId: string): Promise<MatchView | null> {
       const parsed = parseReplayDetail(await d.source.getReplay(replayId));
       if (parsed.status === "ok") {
         detail = parsed.detail;
-        await d.store.putReplay(d.mode, replayId, parsed, d.now().toISOString());
+        await d.store.putReplays(d.mode, [{ replayId, replay: parsed, fetchedAt: d.now().toISOString() }]);
       }
     } catch (error) {
       throw toServiceError(error);
@@ -421,7 +427,7 @@ export async function getMatch(replayId: string): Promise<MatchView | null> {
 }
 
 export async function getComparison(rawA: string, rawB: string): Promise<ComparisonView | null> {
-  const d = deps();
+  const d = await ready();
   const keyA = requireKey(rawA);
   const keyB = requireKey(rawB);
   const { squad, matchesByKey } = await loadSquad(d);
@@ -444,7 +450,7 @@ export async function getComparison(rawA: string, rawB: string): Promise<Compari
 }
 
 export async function searchPlayers(input: { name: string; platform?: Platform }): Promise<SearchView> {
-  const d = deps();
+  const d = await ready();
   const query = input.name.trim();
   if (query.length < 2) throw new ServiceError("invalid-input", "Search needs at least 2 characters.");
   try {
@@ -460,7 +466,7 @@ export async function searchPlayers(input: { name: string; platform?: Platform }
 
 /** Adds a player found by search, then runs a quick first sync (details fill in on later syncs). */
 export async function addToSquad(rawKey: string, name: string): Promise<{ player: SquadPlayer; sync: SyncResult }> {
-  const d = deps();
+  const d = await ready();
   const key = requireKey(rawKey);
   const parsed = parsePlayerKey(key)!;
   const trimmed = name.trim();
@@ -477,18 +483,18 @@ export async function addToSquad(rawKey: string, name: string): Promise<{ player
 }
 
 export async function removeFromSquad(rawKey: string): Promise<{ removed: boolean }> {
-  const d = deps();
+  const d = await ready();
   return { removed: await d.store.removeSquadPlayer(d.mode, requireKey(rawKey)) };
 }
 
 export async function syncPlayer(rawKey: string): Promise<SyncResult> {
-  const d = deps();
+  const d = await ready();
   return runSyncPlayer(d, requireKey(rawKey), { deadline: Date.now() + 50_000 });
 }
 
 /** `force` skips the per-player cooldown; the cron job uses it. */
 export async function syncSquad(options: { force?: boolean; budgetMs?: number } = {}): Promise<SquadSyncResult> {
-  const d = deps();
+  const d = await ready();
   return runSyncSquad(d, { force: options.force, deadline: Date.now() + (options.budgetMs ?? 240_000) });
 }
 

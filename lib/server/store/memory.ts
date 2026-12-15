@@ -1,5 +1,5 @@
 import type { DataMode, PlayerKey, RankSnapshot, SquadPlayer, SyncOutcome } from "@/lib/domain";
-import { shouldReplace, uniqueRows, type Store, type StoredMatch, type StoredReplay, type SyncClaim } from "./types";
+import { shouldReplace, uniqueRows, type ReplayWrite, type Store, type StoredMatch, type StoredReplay, type SyncClaim } from "./types";
 
 type ModeData = {
   squad: Map<PlayerKey, SquadPlayer & { claimedAt: string | null }>;
@@ -102,8 +102,8 @@ export class MemoryStore implements Store {
     return out;
   }
 
-  async putReplay(mode: DataMode, replayId: string, replay: StoredReplay): Promise<void> {
-    this.data(mode).replays.set(replayId, structuredClone(replay));
+  async putReplays(mode: DataMode, rows: readonly ReplayWrite[]): Promise<void> {
+    for (const { replayId, replay } of rows) this.data(mode).replays.set(replayId, structuredClone(replay));
   }
 
   async addRankSnapshot(mode: DataMode, snapshot: RankSnapshot): Promise<void> {
