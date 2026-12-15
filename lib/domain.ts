@@ -196,8 +196,17 @@ export type PlayerMatch = {
   result: MatchResult;
   teamGoals: number;
   opponentGoals: number;
+  /** Sum of in-game scores on the player's team (from the replay list), for carry index. */
+  teamScore: number;
+  /** Players on the player's team, the player included. */
+  teamSize: number;
   /** Player's rank when the replay was recorded, ranked playlists only. */
   rank: Rank | null;
+  /**
+   * "list": only score and mvp in `core` are real (goals, assists, saves, shots read 0) and `deep` is null.
+   * "detail": the replay's stats were fetched, so every `core` counter is real.
+   */
+  statsSource: "list" | "detail";
   core: CoreStats;
   deep: DeepStats | null;
   /** Other players in the game, for squad overlap (played with / against). */
