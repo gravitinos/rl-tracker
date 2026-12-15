@@ -54,7 +54,8 @@ export default async function PlaylistPage({ params }: PageProps<"/player/[key]/
           </Link>
         }
         chips={
-          ps?.streak && (
+          ps?.streak &&
+          ps.streak.count >= 2 && (
             <span
               className={cn(
                 "inline-flex h-5 items-center rounded-md px-1.5 font-display text-[10px] font-bold tracking-wider",

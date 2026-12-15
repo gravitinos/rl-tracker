@@ -11,7 +11,7 @@ export function PlaylistCards({ playerKey, playlists }: { playerKey: string; pla
   const casual = playlists.filter((p) => p.group === "casual");
   return (
     <div className="flex flex-col gap-3">
-      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 min-[480px]:mx-0 min-[480px]:grid min-[480px]:grid-cols-2 min-[480px]:overflow-visible min-[480px]:px-0 lg:grid-cols-4">
+      <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 min-[480px]:mx-0 min-[480px]:grid min-[480px]:grid-cols-2 min-[480px]:overflow-visible min-[480px]:px-0 lg:grid-cols-4">
         {ranked.map((p) => (
           <Lift key={p.playlist} className="w-64 shrink-0 snap-start min-[480px]:w-auto">
             <Link

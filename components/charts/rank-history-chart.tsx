@@ -75,7 +75,7 @@ export function RankHistoryChart({ series, height = 280 }: { series: RankChartSe
               tick={AXIS_TICK}
               axisLine={false}
               tickLine={false}
-              width={68}
+              width={78}
               allowDecimals={false}
             />
             <Tooltip

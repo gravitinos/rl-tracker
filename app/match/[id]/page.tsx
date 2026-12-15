@@ -125,7 +125,7 @@ function TeamTable({ team, players, won }: { team: TeamColor; players: MatchPart
         </h2>
         <span className={cn("text-xs font-semibold", won ? "text-win" : "text-muted-foreground")}>{won ? "Winner" : "Defeat"}</span>
       </header>
-      <div className="grid grid-cols-[minmax(0,1fr)_3rem_repeat(4,1.75rem)] gap-2 px-4 pt-3 pb-1 text-[11px] text-faint sm:px-5">
+      <div className="grid grid-cols-[minmax(0,1fr)_2.5rem_repeat(4,1.25rem)] gap-1.5 sm:grid-cols-[minmax(0,1fr)_3rem_repeat(4,1.75rem)] sm:gap-2 px-4 pt-3 pb-1 text-[11px] text-faint sm:px-5">
         <span>Player</span>
         <span className="text-right">Score</span>
         <span className="text-right" title="Goals">G</span>
@@ -155,7 +155,7 @@ function TeamTable({ team, players, won }: { team: TeamColor; players: MatchPart
             <li
               key={p.key}
               className={cn(
-                "grid grid-cols-[minmax(0,1fr)_3rem_repeat(4,1.75rem)] items-center gap-2 rounded-xl px-2 py-2",
+                "grid grid-cols-[minmax(0,1fr)_2.5rem_repeat(4,1.25rem)] items-center gap-1.5 rounded-xl px-2 py-2 sm:grid-cols-[minmax(0,1fr)_3rem_repeat(4,1.75rem)] sm:gap-2",
                 p.inSquad && "bg-white/4 ring-1 ring-white/8",
               )}
             >

@@ -161,7 +161,7 @@ function Comparison({ view, cardA, cardB }: { view: ComparisonView; cardA?: Squa
               )}
             </div>
             <div className="text-[11px] text-faint">
-              {h2h.against.games > 0 ? `${h2h.against.games} games, ${a.name.split(" ")[0]} first` : "Never faced each other"}
+              {h2h.against.games > 0 ? `${h2h.against.games} games · ${a.name}’s wins first` : "Never faced each other"}
             </div>
           </div>
         </div>

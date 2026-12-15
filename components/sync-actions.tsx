@@ -152,7 +152,7 @@ export function RemovePlayerButton({ playerKey, name }: { playerKey: string; nam
           </Button>
         }
       />
-      <DialogContent className="glass bg-popover/95 sm:max-w-md">
+      <DialogContent className="border border-white/10 bg-popover shadow-2xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display text-lg">Remove {name} from the squad?</DialogTitle>
           <DialogDescription>
